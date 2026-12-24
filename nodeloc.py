@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # new Env('NodeLoc签到')
-# cron '0 31 10 * * *'
+# cron: 0 31 10 * * *
 """
 环境变量：
   NODELOC_COOKIE  必填。浏览器登录 nodeloc.com 后，F12 → Network →

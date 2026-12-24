@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # new Env('三诺健康签到')
-# cron '0 7 9 * * *'
+# cron: 0 7 9 * * *
 """
 环境变量：
   SINO_UNION_ID / SINO_OPEN_ID   必填

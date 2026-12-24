@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # new Env('飞牛NAS签到')
-# cron '0 41 9 * * *'
+# cron: 0 41 9 * * *
 """
 环境变量：
   FNNAS_COOKIE  必填，只需保留 pvRK_2132_saltkey、pvRK_2132_auth
