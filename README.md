@@ -16,7 +16,7 @@
 
 - `log.py`：统一日志，格式 `[时间] emoji 消息`
 - `utils.py`：依赖自动检查安装（ensure_deps）、本地 .env 加载、Server酱推送、AI 答题、随机延迟、验证码识别
-- `_template.py`：新脚本模板，复制改名改 TODO 即可，下划线开头青龙不会建任务
+- `_template.py.template`：新脚本模板，去掉 .template 后缀改 TODO 即可，非 py 后缀青龙不会建任务
 
 ## 约定
 
