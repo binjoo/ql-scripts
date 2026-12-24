@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # new Env('HiFiTi 签到')
-# cron '3 10 * * *'
+# cron '0 3 10 * * *'
 """
 环境变量：
   HIFITI_USERNAME / HIFITI_PASSWORD  必填

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # new Env('米哈社签到')
-# cron '23 9 * * *'
+# cron '0 23 9 * * *'
 """
 环境变量：
   MHS_USERNAME / MHS_PASSWORD        必填
