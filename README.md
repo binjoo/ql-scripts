@@ -1,15 +1,34 @@
 # ql-scripts
 
-qinglong scripts
+青龙面板签到脚本集（Python）。
+
+## 脚本一览
+
+| 脚本 | 名称 | 定时 | 环境变量 |
+| --- | --- | --- | --- |
+| sino.py | 三诺健康签到 | 每天 09:07 | SINO_UNION_ID、SINO_OPEN_ID |
+| mhs.py | 米哈社签到 | 每天 09:23 | MHS_USERNAME、MHS_PASSWORD、MHS_ENCRYPTED_DATA、MHS_IV |
+| fnnas.py | 飞牛NAS签到 | 每天 09:41 | FNNAS_COOKIE |
+| hifiti.py | HiFiTi 签到 | 每天 10:03 | HIFITI_USERNAME、HIFITI_PASSWORD |
+| nodeloc.py | NodeLoc签到 | 每天 10:31 | NODELOC_COOKIE |
+
+## 公共模块
+
+- `log.py`：统一日志，格式 `[时间] emoji 消息`
+- `utils.py`：依赖自动检查安装（ensure_deps）、本地 .env 加载、Server酱推送、AI 答题、随机延迟、验证码识别
+- `_template.py`：新脚本模板，复制改名改 TODO 即可，下划线开头青龙不会建任务
+
+## 约定
+
+- 控制台按执行路径逐步打日志；有异常才推送，全部正常不推送
+- 脚本头部顺序：`import log` → `import utils` → `utils.ensure_deps(...)` → 第三方库
+- 本地开发：复制 `.env.example` 为 `.env` 填值（QL_ENV=dev 跳过随机延迟）；青龙在面板环境变量里配同名变量，不配 QL_ENV 即生产环境
+- 推送：Server酱，UTILS_PUSH_URL 填专属地址、UTILS_PUSH_KEY 填密钥
+
+## 青龙拉库
 
 ```text
-ql repo https://github.com/binjoo/ql-scripts.git "nm_|nm-" "" "env.js|notify.js" "" "js ts"
+ql repo https://github.com/binjoo/ql-scripts.git "" "" "utils|log" "" "py"
 ```
 
-| 名称        | 环境变量             | 备注                                            |
-| ----------- | -------------------- | ----------------------------------------------- |
-| HiFiNi签到  | `NM_HIFINI_COOKIE`   |                                                 |
-| MIUIVer签到 | `NM_MIUIVER_COOKIE`  |                                                 |
-| AcFun签到   | `NM_ACFUN_COOKIE`    | 仅保留`acPasstoken`、`auth_key`即可             |
-| 马蜂窝签到  | `NM_MAFENGWO_COOKIE` | 仅保留`mafengwo`即可                            |
-| 飞牛NAS签到 | `NM_FNNAS_COOKIE`    | 仅保留`pvRK_2132_saltkey`、`pvRK_2132_auth`即可 |
+依赖不用手动装，脚本首次运行会自动 pip 安装缺失的包。
