@@ -1,128 +1,112 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-
 # new Env('HiFiTi 签到')
-# cron '45 10 * * *'
-
+# cron '3 10 * * *'
+"""
+环境变量：
+  HIFITI_USERNAME / HIFITI_PASSWORD  必填
+  PROXY_HTTP / PROXY_HTTPS           可选，代理地址
+本地开发：项目根目录 .env 里配（utils 自动加载）；青龙在面板环境变量里配。
+"""
+import log
+import utils
+utils.ensure_deps("requests", "bs4")
 import requests
-import json
 import os
+import sys
 from bs4 import BeautifulSoup
 
-# 所需依赖 requests beautifulsoup4
-
-import utils
-import log
-
-USERNAME = os.getenv("HIFITI_USERNAME")
-PASSWORD = os.getenv("HIFITI_PASSWORD")
-
 BASE_URL = "https://www.hifiti.com"
-USER_AGENT = (
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:142.0) Gecko/20100101 Firefox/142.0"
-)
-HEADERS = {"User-Agent": USER_AGENT, "Content-Type": "application/json;charset=UTF-8"}
-
-PROXIES = {
-    "http": os.getenv("PROXY_HTTP"),
-    "https": os.getenv("PROXY_HTTPS"),
-}
+USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:142.0) Gecko/20100101 Firefox/142.0"
+TIMEOUT = 20
 
 session = requests.Session()
+session.headers.update({"User-Agent": USER_AGENT})
+proxies = {k: v for k, v in (("http", os.getenv("PROXY_HTTP")),
+                             ("https", os.getenv("PROXY_HTTPS"))) if v}
 
-def login():
-    loginUrl = f"{BASE_URL}/user-login.htm"
+errors = []  # 只收集异常，有异常才推送，全部正常不推送
 
-    # resp = session.get(loginUrl)
-    # log.debug(f"登录页Cookie：{session.cookies.get_dict()}")
 
-    # 准备登录请求头
-    addHeaders = {
+def request(method, path, **kw):
+    """统一请求，返回 response 或 None。POST 不重试，避免重复提交。"""
+    try:
+        r = session.request(method, f"{BASE_URL}{path}", proxies=proxies,
+                            timeout=TIMEOUT, **kw)
+        r.raise_for_status()
+        return r
+    except Exception as e:
+        log.error(f"{path} 请求失败: {type(e).__name__}: {e}")
+        return None
+
+
+def post_json(path, referer, data):
+    r = request("POST", path, data=data, headers={
         "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
         "Origin": BASE_URL,
-        "Referer": loginUrl,
+        "Referer": referer,
         "X-Requested-With": "XMLHttpRequest",
         "Accept": "text/plain, */*; q=0.01",
-    }
-    # 表单数据
-    data = {"email": USERNAME, "password": utils.md5(PASSWORD)}
-
-    # 发送登录 POST 请求
-    response = session.post(loginUrl, headers={**HEADERS, **addHeaders}, data=data, proxies=PROXIES)
-
-    log.info("尝试登录....")
-
-    try:
-        result = response.json()
-        if result.get("code") == "0":
-            log.success("登录成功")
-            return True
-        else:
-            log.error(f"登录失败：{result.get('message')}")
-            utils.push("HiFiTi 签到", f"登录失败：{result.get('message')}")
-            return False
-    except json.JSONDecodeError:
-        log.warn("返回内容不是有效 JSON，可能登录失败或者返回了登录页面HTML")
+    })
+    if r is None:
         return None
+    try:
+        return r.json()
+    except ValueError:
+        log.warn(f"{path} 返回不是 JSON，可能被拦截或页面结构变了")
+        return None
+
+
+def login():
+    result = post_json("/user-login.htm", f"{BASE_URL}/user-login.htm", {
+        "email": os.getenv("HIFITI_USERNAME"),
+        "password": utils.md5(os.getenv("HIFITI_PASSWORD")),
+    })
+    if result and result.get("code") == "0":
+        log.success("登录成功")
+        return True
+    msg = (result or {}).get("message", "无响应")
+    log.error(f"登录失败: {msg}")
+    errors.append(f"登录失败: {msg}")
+    return False
 
 
 def sign():
-    signUrl = f"{BASE_URL}/sg_sign.htm"
-    addHeaders = {
-        "X-Requested-With": "XMLHttpRequest",
-        "Origin": BASE_URL,
-        "Referer": f"{BASE_URL}/",
-        "Accept": "text/plain, */*; q=0.01",
-    }
-
-    response = session.post(signUrl, headers={**HEADERS, **addHeaders}, data={}, proxies=PROXIES)
-
-    try:
-        result = response.json()
-        if result.get("code") == "0":
-            log.success(f"签到成功，{result.get('message')}")
-        else:
-            log.warn(f"签到失败，{result.get('message')}")
-    except Exception as e:
-        log.error(f"签到响应解析异常：,{e}")
-        print(response.text)
+    result = post_json("/sg_sign.htm", f"{BASE_URL}/", {})
+    if result and result.get("code") == "0":
+        log.success(f"签到成功，{result.get('message')}")
+    elif "已经签过" in str((result or {}).get("message", "")):
+        log.info(f"今日已签到，{result.get('message')}")
+    else:
+        msg = (result or {}).get("message", "无响应")
+        log.warn(f"签到失败，{msg}")
+        errors.append(f"签到失败，{msg}")
 
 
-def getCredits():
-    myUrl = f"{BASE_URL}/my.htm"
-    addHeaders = {
-        "Referer": f"{BASE_URL}/sg_sign.htm",
-    }
-
-    response = session.get(myUrl, headers={**HEADERS, **addHeaders}, proxies=PROXIES)
-    if response.status_code != 200:
-        log.error(f"请求失败，状态码：{response.status_code}")
-        return None
-
-    soup = BeautifulSoup(response.text, "html.parser")
+def credits():
+    r = request("GET", "/my.htm", headers={"Referer": f"{BASE_URL}/sg_sign.htm"})
+    if r is None:
+        return
+    soup = BeautifulSoup(r.text, "html.parser")
     span = soup.find("span", class_="text-muted", string="金币：")
-    if span:
-        em = span.find_next_sibling("em")
-        if em:
-            return em.get_text(strip=True).strip()
-
-    log.warn("未能找到金币数量")
-    return None
+    em = span.find_next_sibling("em") if span else None
+    if em:
+        log.success(f"当前金币数量：{em.get_text(strip=True)}", "🪙")
+    else:
+        log.warn("未能找到金币数量")
 
 
 if __name__ == "__main__":
-    if not USERNAME or not PASSWORD:
-        log.error("环境变量 HIFITI_USERNAME 或 HIFITI_PASSWORD 未配置。")
-        utils.push(
-            "HiFiTi 签到", "环境变量 HIFITI_USERNAME 或 HIFITI_PASSWORD 未配置。"
-        )
-        exit(1)
+    missing = [k for k in ("HIFITI_USERNAME", "HIFITI_PASSWORD")
+               if not os.getenv(k)]
+    if missing:
+        log.error(f"环境变量未配置: {', '.join(missing)}")
+        utils.push("HiFiTi 签到", f"环境变量未配置: {', '.join(missing)}")
+        sys.exit(1)
 
-    loginCon = login()
-    if loginCon:
+    if login():
         sign()
-        gold = getCredits()
-        if gold is not None:
-            log.success(f"当前金币数量：{gold}", "🪙")
-        else:
-            log.warn("获取金币失败")
+        credits()
+
+    if errors:
+        utils.push("HiFiTi 签到异常", "\n".join(errors))

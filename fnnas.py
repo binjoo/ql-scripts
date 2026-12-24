@@ -1,100 +1,103 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-
 # new Env('飞牛NAS签到')
-# cron '45 11 * * *'
-
+# cron '41 9 * * *'
+"""
+环境变量：
+  FNNAS_COOKIE  必填，只需保留 pvRK_2132_saltkey、pvRK_2132_auth
+本地开发：项目根目录 .env 里配（utils 自动加载）；青龙在面板环境变量里配。
+"""
+import log
+import utils
+utils.ensure_deps("requests", "bs4")
 import requests
-import json
 import os
+import sys
+import time
 from bs4 import BeautifulSoup
 
-# 所需依赖 requests beautifulsoup4
-
-import utils
-import log
-
-FNNAS_COOKIE = os.getenv("FNNAS_COOKIE")
-# 只需保留 pvRK_2132_saltkey、pvRK_2132_auth
 BASE_URL = "https://club.fnnas.com"
-USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36 Edg/138.0.0.0"
+USER_AGENT = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+              "(KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36 Edg/138.0.0.0")
+TIMEOUT = 20
 
-HEADERS = {"User-Agent": USER_AGENT, "cookie": FNNAS_COOKIE}
+session = requests.Session()
+session.headers.update({"User-Agent": USER_AGENT})
+
+errors = []  # 只收集异常，有异常才推送，全部正常不推送
 
 
-def token():
-    indexUrl = f"{BASE_URL}/plugin.php?id=zqlj_sign"
+def get_soup(path):
+    """GET 页面并解析，失败重试 2 次，返回 BeautifulSoup 或 None。"""
+    for attempt in range(3):
+        try:
+            r = session.get(f"{BASE_URL}{path}", timeout=TIMEOUT)
+            r.raise_for_status()
+            return BeautifulSoup(r.text, "html.parser")
+        except Exception as e:
+            if attempt == 2:
+                log.error(f"{path} 请求失败: {type(e).__name__}: {e}")
+                return None
+            time.sleep(2 * (attempt + 1))
+    return None
 
-    response = requests.get(indexUrl, headers=HEADERS)
-    if response.status_code != 200:
-        log.error(f"请求失败，状态码：{response.status_code}")
+
+def sign_link():
+    """打开签到页，判断登录状态，返回签到链接或 None。"""
+    soup = get_soup("/plugin.php?id=zqlj_sign")
+    if soup is None:
+        errors.append("签到页请求失败")
         return None
-
-    soup = BeautifulSoup(response.text, "html.parser")
-
-    span = soup.find("span", string="登录")
-    if span:
-        log.error("当前 COOKIE 已失效，请重新设置。")
-        utils.push("飞牛NAS签到", "当前 COOKIE 已失效，请重新设置。")
+    if soup.find("span", string="登录"):
+        log.error("当前 COOKIE 已失效，请重新设置")
+        errors.append("COOKIE 已失效，请重新设置")
         return None
-    else:
-        log.success("当前 COOKIE 未失效，正常进入...")
-        return soup.select_one("div.signbtn a").get("href").strip()
+    link = soup.select_one("div.signbtn a")
+    if not link or not link.get("href"):
+        log.error("未找到签到按钮，页面结构可能变了")
+        errors.append("未找到签到按钮，页面结构可能变了")
+        return None
+    log.success("COOKIE 有效")
+    return link.get("href").strip()
 
 
-def sign(token):
-    signUrl = f"{BASE_URL}/{token}"
-
-    response = requests.get(signUrl, headers=HEADERS)
-
-    soup = BeautifulSoup(response.text, "html.parser")
-    log.info(soup.select_one("#messagetext p:first-child").get_text().strip())
+def sign(link):
+    soup = get_soup(f"/{link}")
+    if soup is None:
+        errors.append("签到请求失败")
+        return
+    msg = soup.select_one("#messagetext p:first-child")
+    text = msg.get_text().strip() if msg else "签到完成（无返回信息）"
+    log.info(text)
 
 
 def credits():
-    myUrl = f"{BASE_URL}/plugin.php?id=zqlj_sign"
-
-    response = requests.get(myUrl, headers=HEADERS)
-    if response.status_code != 200:
-        log.error(f"请求失败，状态码：{response.status_code}")
-        return None
-
-    soup = BeautifulSoup(response.text, "html.parser")
-    stats_dict = {}
-
-    target_div = None
-
+    soup = get_soup("/plugin.php?id=zqlj_sign")
+    if soup is None:
+        return
     for div in soup.select("div.bm"):
-        strong_tag = div.find("strong")
-        if strong_tag and "我的打卡动态" in strong_tag.get_text():
-            target_div = div
-            break
-
-    if target_div:
-        list_items = target_div.select("ul.xl.xl1 li")
-        for item in list_items:
-            raw_text = item.get_text().strip()
-
-            parts = raw_text.replace("：", ":", 1).split(":", 1)
-
-            if len(parts) == 2:
-                key = parts[0].strip()
-                value = parts[1].strip()
-                stats_dict[key] = value
-    return stats_dict
+        strong = div.find("strong")
+        if strong and "我的打卡动态" in strong.get_text():
+            for item in div.select("ul.xl.xl1 li"):
+                key, sep, value = item.get_text().strip().replace("：", ":", 1).partition(":")
+                if sep:
+                    log.info(f"{key.strip()}：{value.strip()}", "🥇")
+            return
+    log.warn("未找到打卡动态")
 
 
 if __name__ == "__main__":
-    if not FNNAS_COOKIE:
-        log.error("FNNAS_COOKIE 未配置。")
-        utils.push("飞牛NAS 签到", "环境变量 FNNAS_COOKIE 未配置。")
-        exit(1)
+    cookie = os.getenv("FNNAS_COOKIE")
+    if not cookie:
+        log.error("环境变量 FNNAS_COOKIE 未配置")
+        utils.push("飞牛NAS签到", "环境变量 FNNAS_COOKIE 未配置")
+        sys.exit(1)
+    session.headers["cookie"] = cookie
 
-    signToken = token()
-    if signToken:
-        sign(signToken)
-        stats_dict = credits()
-        if stats_dict:
-            for key in stats_dict:
-                value = stats_dict.get(key, "N/A")
-                log.info(f"{key}：{value}", "🥇")
+    link = sign_link()
+    if link:
+        sign(link)
+        credits()
+
+    if errors:
+        utils.push("飞牛NAS签到异常", "\n".join(errors))
