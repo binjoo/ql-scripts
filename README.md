@@ -11,6 +11,7 @@
 | fnnas.py | 飞牛NAS签到 | 每天 09:41 | FNNAS_COOKIE |
 | hifiti.py | HiFiTi 签到 | 每天 10:03 | HIFITI_USERNAME、HIFITI_PASSWORD |
 | nodeloc.py | NodeLoc签到 | 每天 10:31 | NODELOC_COOKIE |
+| v2ex.py | V2EX 签到 | 每天 10:49 | V2EX_COOKIE（只需 A2，续期自动回写 .env） |
 
 ## 公共模块
 
