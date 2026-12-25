@@ -21,6 +21,9 @@ USER_AGENT = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 TIMEOUT = (5, 15)
 
 session = requests.Session()
+proxy = os.getenv("PROXY_HTTP") or os.getenv("PROXY_HTTPS")
+if proxy:
+    session.proxies.update({"http": proxy, "https": proxy})
 session.headers.update({
     "User-Agent": USER_AGENT,
     "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
