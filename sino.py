@@ -76,6 +76,8 @@ def sign():
     result = req("GET", "/sino-member/signRecord/sign")
     if ok(result):
         log.success("签到成功")
+    elif "已签到" in str((result or {}).get("msg", "")):
+        log.info("今日已签到")
     else:
         msg = (result or {}).get("msg", "无响应")
         log.error(f"签到失败: {msg}")
