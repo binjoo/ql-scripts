@@ -39,7 +39,9 @@ def ensure_deps(*modules):
     log.warn(f"缺少依赖 {', '.join(packages)}，自动安装中...")
     try:
         subprocess.check_call(
-            [sys.executable, "-m", "pip", "install", "-q", *packages])
+            [sys.executable, "-m", "pip", "install", "-q",
+             "--timeout", "30", "--retries", "2", *packages],
+            timeout=180)
         importlib.invalidate_caches()  # 让刚装好的包能被 import 到
         log.success(f"依赖安装完成: {', '.join(packages)}")
         return True
