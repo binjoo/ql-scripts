@@ -18,12 +18,11 @@ import sys
 BASE_URL = "https://www.v2ex.com"
 USER_AGENT = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0")
-TIMEOUT = (5, 15)
+TIMEOUT = (10, 30)
 
 session = requests.Session()
-proxy = os.getenv("PROXY_HTTP") or os.getenv("PROXY_HTTPS")
-if proxy:
-    session.proxies.update({"http": proxy, "https": proxy})
+session.proxies.update({k: v for k, v in (("http", os.getenv("PROXY_HTTP")),
+                                           ("https", os.getenv("PROXY_HTTPS"))) if v})
 session.headers.update({
     "User-Agent": USER_AGENT,
     "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
