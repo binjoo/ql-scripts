@@ -65,6 +65,10 @@ def post_json(path, referer, data):
 
 
 def login():
+    try:
+        session.get(f"{BASE_URL}/", proxies=proxies, timeout=TIMEOUT)
+    except Exception:
+        pass
     result = post_json("/user-login.htm", f"{BASE_URL}/user-login.htm", {
         "email": os.getenv("HIFITI_USERNAME"),
         "password": utils.md5(os.getenv("HIFITI_PASSWORD")),
@@ -91,7 +95,6 @@ def sign():
 
 
 def credits():
-    # 查金币只是附带信息，失败不算异常、不推送
     try:
         r = session.get(f"{BASE_URL}/my.htm", proxies=proxies,
                         timeout=TIMEOUT, headers={
@@ -106,7 +109,7 @@ def credits():
                         })
         r.raise_for_status()
     except Exception as e:
-        log.warn(f"查金币失败（不影响签到）: {type(e).__name__}: {e}")
+        log.warn(f"查金币失败: {type(e).__name__}: {e}") 
         return
     soup = BeautifulSoup(r.text, "html.parser")
     span = soup.find("span", class_="text-muted", string="金币：")
