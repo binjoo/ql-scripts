@@ -9,8 +9,7 @@
 本地开发：项目根目录 .env 里配（utils 自动加载）；青龙在面板环境变量里配。
 约定：控制台逐步打日志；有异常才推送，全部正常不推送。
 """
-import log
-import utils
+from lib import log, utils
 utils.ensure_deps("requests")
 import requests
 import os

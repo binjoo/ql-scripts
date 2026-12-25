@@ -8,8 +8,7 @@
   PROXY_HTTP / PROXY_HTTPS           可选，代理地址
 本地开发：项目根目录 .env 里配（utils 自动加载）；青龙在面板环境变量里配。
 """
-import log
-import utils
+from lib import log, utils
 utils.ensure_deps("requests", "bs4")
 import requests
 import os

@@ -9,8 +9,7 @@
                                      请求中的 encryptedData 和 iv
 本地开发：项目根目录 .env 里配（utils 自动加载）；青龙在面板环境变量里配。
 """
-import log
-import utils
+from lib import log, utils
 utils.ensure_deps("requests", "Cryptodome")
 import requests
 import base64
@@ -22,7 +21,7 @@ from Cryptodome.Hash import SHA256
 
 BASE_URL = "https://bxo30.xyz"
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:148.0) Gecko/20100101 Firefox/148.0"
-TIMEOUT = 20
+TIMEOUT = (5, 15)
 
 session = requests.Session()
 session.headers.update({
@@ -66,6 +65,7 @@ def decrypt(cipher_b64, iv_b64, key_text="mhs-1234-s981re-k071y2"):
 
 
 def login():
+    log.info("请求登录接口")
     result = post("/api/auth/login", payload={
         "userName": os.getenv("MHS_USERNAME"),
         "password": os.getenv("MHS_PASSWORD"),

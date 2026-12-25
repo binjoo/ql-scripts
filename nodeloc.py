@@ -9,8 +9,7 @@
 本地开发：项目根目录 .env 里配（utils 自动加载）；青龙在面板环境变量里配。
 流程：判断登录 → 未登录推送提醒 → 已登录查今日状态 → 未签则签到 → 报告结果。
 """
-import log
-import utils
+from lib import log, utils
 utils.ensure_deps("requests")
 import requests
 import os

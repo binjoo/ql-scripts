@@ -11,8 +11,7 @@ linuxsb_daily.py requests 通道：GET /daily_checkin 取 _csrf 与签到状态�
 POST /daily_checkin 提交 _csrf，响应 ok=1 为成功。站点间歇开启
 Cloudflare 挑战时 requests 通道会被 403 拦截，此时报错推送，次日再试。
 """
-import log
-import utils
+from lib import log, utils
 utils.ensure_deps("requests")
 import requests
 import os

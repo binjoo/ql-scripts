@@ -8,8 +8,7 @@
   SINO_CLIENT_SECRET             可选，默认用脚本内置值（建议挪到环境变量）
 本地开发：项目根目录 .env 里配（utils 自动加载）；青龙在面板环境变量里配。
 """
-import log
-import utils
+from lib import log, utils
 utils.ensure_deps("requests")
 import requests
 import base64

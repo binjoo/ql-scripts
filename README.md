@@ -16,14 +16,15 @@
 
 ## 公共模块
 
-- `log.py`：统一日志，格式 `[时间] emoji 消息`
-- `utils.py`：依赖自动检查安装（ensure_deps）、本地 .env 加载、Server酱推送、AI 答题、随机延迟、验证码识别
+- `lib/log.py`：统一日志，格式 `[时间] emoji 消息`
+- `lib/utils.py`：依赖自动检查安装（ensure_deps）、本地 .env 加载、Server酱推送、AI 答题、随机延迟、验证码识别
+- `lib/telegram.py`：Telegram 通用库，`send(机器人, 命令, 按钮文字)` 发命令点按钮读回复，`dialogs()` 列最近对话；首次本地跑 `python -m lib.telegram_login` 生成 TG_SESSION
 - `_template.py.template`：新脚本模板，去掉 .template 后缀改 TODO 即可，非 py 后缀青龙不会建任务
 
 ## 约定
 
 - 控制台按执行路径逐步打日志；有异常才推送，全部正常不推送
-- 脚本头部顺序：`import log` → `import utils` → `utils.ensure_deps(...)` → 第三方库
+- 脚本头部顺序：`from lib import log, utils` → `utils.ensure_deps(...)` → 第三方库
 - 本地开发：复制 `.env.example` 为 `.env` 填值（QL_ENV=dev 跳过随机延迟）；青龙在面板环境变量里配同名变量，不配 QL_ENV 即生产环境；.env 非空值优先于面板变量
 - 推送：Server酱，UTILS_PUSH_URL 填专属地址、UTILS_PUSH_KEY 填密钥
 

@@ -7,8 +7,7 @@
   V2EX_COOKIE  必填，浏览器登录 v2ex.com 后复制的 Cookie（至少含 A2）
 本地开发：项目根目录 .env 里配（utils 自动加载）；青龙在面板环境变量里配。
 """
-import log
-import utils
+from lib import log, utils
 utils.ensure_deps("requests")
 import requests
 import os

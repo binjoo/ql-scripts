@@ -13,7 +13,7 @@ import subprocess
 import sys
 import time
 
-import log
+from . import log
 
 # 导入名 -> pip 包名（不一致的才需要写）
 _PIP_NAMES = {"bs4": "beautifulsoup4", "dotenv": "python-dotenv",
@@ -59,7 +59,7 @@ TIMEOUT = 20
 
 
 def _load_dotenv():
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
     if not os.path.exists(path):
         return
     with open(path, encoding="utf-8") as f:
