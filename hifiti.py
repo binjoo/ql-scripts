@@ -17,11 +17,18 @@ import sys
 from bs4 import BeautifulSoup
 
 BASE_URL = "https://www.hifiti.com"
-USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:142.0) Gecko/20100101 Firefox/142.0"
+USER_AGENT = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+              "(KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0")
 TIMEOUT = 20
 
 session = requests.Session()
-session.headers.update({"User-Agent": USER_AGENT})
+session.headers.update({
+    "User-Agent": USER_AGENT,
+    "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6",
+    "sec-ch-ua": '"Not-A.Brand";v="99", "Microsoft Edge";v="157", "Chromium";v="157"',
+    "sec-ch-ua-mobile": "?0",
+    "sec-ch-ua-platform": '"Windows"',
+})
 proxies = {k: v for k, v in (("http", os.getenv("PROXY_HTTP")),
                              ("https", os.getenv("PROXY_HTTPS"))) if v}
 
@@ -84,8 +91,22 @@ def sign():
 
 
 def credits():
-    r = request("GET", "/my.htm", headers={"Referer": f"{BASE_URL}/sg_sign.htm"})
-    if r is None:
+    # 查金币只是附带信息，失败不算异常、不推送
+    try:
+        r = session.get(f"{BASE_URL}/my.htm", proxies=proxies,
+                        timeout=TIMEOUT, headers={
+                            "Accept": ("text/html,application/xhtml+xml,application/xml;"
+                                       "q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8," 
+                                       "application/signed-exchange;v=b3;q=0.7"),
+                            "sec-fetch-dest": "document",
+                            "sec-fetch-mode": "navigate",
+                            "sec-fetch-site": "same-origin",
+                            "sec-fetch-user": "?1",
+                            "upgrade-insecure-requests": "1",
+                        })
+        r.raise_for_status()
+    except Exception as e:
+        log.warn(f"查金币失败（不影响签到）: {type(e).__name__}: {e}")
         return
     soup = BeautifulSoup(r.text, "html.parser")
     span = soup.find("span", class_="text-muted", string="金币：")
