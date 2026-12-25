@@ -12,6 +12,7 @@
 | hifiti.py | HiFiTi 签到 | 每天 10:03 | HIFITI_USERNAME、HIFITI_PASSWORD |
 | nodeloc.py | NodeLoc签到 | 每天 10:31 | NODELOC_COOKIE |
 | v2ex.py | V2EX 签到 | 每天 10:49 | V2EX_COOKIE（只需 A2，续期自动回写 .env） |
+| linuxsb.py | LinuxSB 签到 | 每天 11:05 | LINUXSB_COOKIE |
 
 ## 公共模块
 
