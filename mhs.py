@@ -119,6 +119,7 @@ if __name__ == "__main__":
         utils.push("米哈社签到", f"环境变量未配置: {', '.join(missing)}")
         sys.exit(1)
 
+    log.info("开始登录")
     token = login()
     if token:
         sign(token)
