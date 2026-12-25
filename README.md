@@ -15,6 +15,7 @@
 | linuxsb.py | LinuxSB 签到 | 每天 11:05 | LINUXSB_COOKIE |
 | aeonsgk.py | AEONSGK 签到 | 每天 11:21 | TG_API_ID、TG_API_HASH、TG_SESSION、PROXY_SOCKS5 |
 | musepromote.py | MusePromote 签到 | 每天 11:37 | TG_API_ID、TG_API_HASH、TG_SESSION、PROXY_SOCKS5 |
+| xueshan.py | 雪山群签到 | 每天 11:53 | TG_API_ID、TG_API_HASH、TG_SESSION、PROXY_SOCKS5 |
 
 ## 公共模块
 

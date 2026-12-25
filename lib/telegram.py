@@ -52,10 +52,15 @@ async def _send(chat, text, button=None, wait_reply=15):
         reply = None
         if button or wait_reply:
             await asyncio.sleep(3)
-            async for item in tg.iter_messages(entity, limit=5):
-                if item.id > message.id and not item.out:
+            async for item in tg.iter_messages(entity, limit=20):
+                if item.id > message.id and not item.out and item.reply_to_msg_id == message.id:
                     reply = item
                     break
+            if reply is None:
+                async for item in tg.iter_messages(entity, limit=5):
+                    if item.id > message.id and not item.out:
+                        reply = item
+                        break
         if button:
             if reply is None:
                 raise RuntimeError("未收到机器人回复，无法点击按钮")
