@@ -18,7 +18,8 @@ from . import log
 # 导入名 -> pip 包名（不一致的才需要写）
 _PIP_NAMES = {"bs4": "beautifulsoup4", "dotenv": "python-dotenv",
               "PIL": "Pillow", "yaml": "PyYAML",
-              "Cryptodome": "pycryptodomex", "Crypto": "pycryptodome"}
+              "Cryptodome": "pycryptodomex", "Crypto": "pycryptodome",
+              "socks": "PySocks", "python_socks": "python-socks"}
 
 
 def ensure_deps(*modules):
