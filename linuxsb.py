@@ -4,7 +4,7 @@
 # cron: 0 5 11 * * *
 """
 环境变量：
-  LINUXSB_COOKIE  必填，浏览器登录 linux.sb 后复制的完整 Cookie
+  LINUXSB_COOKIE  必填，浏览器登录 linux.sb 后复制的 Cookie（只需 bbs_auth）
 本地开发：项目根目录 .env 里配（utils 自动加载）；青龙在面板环境变量里配。
 签到接口对照开源项目 Eitan-S-23/NodeSeek-DeepFlood-LinuxSB-Checkin 的
 linuxsb_daily.py requests 通道：GET /daily_checkin 取 _csrf 与签到状态，
