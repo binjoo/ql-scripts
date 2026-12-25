@@ -23,7 +23,7 @@
 
 - 控制台按执行路径逐步打日志；有异常才推送，全部正常不推送
 - 脚本头部顺序：`import log` → `import utils` → `utils.ensure_deps(...)` → 第三方库
-- 本地开发：复制 `.env.example` 为 `.env` 填值（QL_ENV=dev 跳过随机延迟）；青龙在面板环境变量里配同名变量，不配 QL_ENV 即生产环境
+- 本地开发：复制 `.env.example` 为 `.env` 填值（QL_ENV=dev 跳过随机延迟）；青龙在面板环境变量里配同名变量，不配 QL_ENV 即生产环境；.env 非空值优先于面板变量
 - 推送：Server酱，UTILS_PUSH_URL 填专属地址、UTILS_PUSH_KEY 填密钥
 
 ## 青龙拉库
