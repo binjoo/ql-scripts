@@ -3,7 +3,7 @@
 # new Env('DNSHE群签到')
 # cron: 0 51 8 * * *
 """
-DNSHE 用户交流社区群组每日签到：发送 /checkin@DNSHEbot，展示机器人回复。
+DNSHE 用户交流社区群组每日签到：发送 签到，展示机器人回复。
 群组 ID -1003219886860，回复 30 秒后自动删除，lib 读取回复在删除前完成。
 环境变量见 lib/telegram.py（TG_API_ID / TG_API_HASH / TG_SESSION / PROXY_SOCKS5）。
 """
@@ -11,7 +11,7 @@ from lib import log, utils, telegram
 
 utils.random_delay(0, 600)
 try:
-    reply = telegram.send(-1003219886860, "/checkin@DNSHEbot")
+    reply = telegram.send(-1003219886860, "签到")
     if reply and "已成功签到" in reply:
         log.info("今日已签到")
     elif reply and "签到成功" in reply:
