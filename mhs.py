@@ -24,6 +24,8 @@ USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:148.0) Gecko/20100101
 TIMEOUT = (5, 15)
 
 session = requests.Session()
+session.proxies.update({k: v for k, v in (("http", os.getenv("PROXY_HTTP")),
+                                           ("https", os.getenv("PROXY_HTTPS"))) if v})
 session.headers.update({
     "Accept": "application/json, text/plain, */*",
     "User-Agent": USER_AGENT,
