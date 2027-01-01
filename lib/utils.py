@@ -77,6 +77,34 @@ def _load_dotenv():
 _load_dotenv()
 
 
+def _arm_watchdog():
+    """兜底超时：脚本总运行时间超过 QL_TIMEOUT 秒（默认 1200，0 关闭）
+    直接退出，防止网络卡死时任务无限挂着。随机延迟最长 600 秒，
+    默认值留足正常执行时间。仅 Linux/macOS 主线程有效，Windows 跳过。"""
+    try:
+        limit = int(os.getenv("QL_TIMEOUT", "1200"))
+    except ValueError:
+        limit = 1200
+    if limit <= 0:
+        return
+    try:
+        import signal
+        if not hasattr(signal, "SIGALRM"):
+            return
+
+        def _on_timeout(signum, frame):
+            log.error(f"运行超过 {limit} 秒，兜底超时退出")
+            raise SystemExit(1)
+
+        signal.signal(signal.SIGALRM, _on_timeout)
+        signal.alarm(limit)
+    except (ValueError, OSError):
+        pass  # 非主线程等场景装不上就跳过，不影响脚本本身
+
+
+_arm_watchdog()
+
+
 def random_delay(start: int, end: int):
     """随机延迟 start~end 秒，避免每天固定时间规律被风控识别。
     本地调试不想等：环境变量 QL_ENV=dev 跳过（默认 prod 生产环境）。

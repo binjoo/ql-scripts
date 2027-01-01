@@ -39,7 +39,8 @@ def client():
         raise RuntimeError("环境变量未配置: TG_API_ID / TG_API_HASH / TG_SESSION")
     TelegramClient, StringSession = _telethon()
     return TelegramClient(StringSession(session), int(api_id), api_hash,
-                          proxy=_proxy())
+                          proxy=_proxy(), timeout=15,
+                          connection_retries=3, request_retries=3)
 
 
 async def _send(chat, text, button=None, wait_reply=15):
@@ -76,7 +77,7 @@ async def _send(chat, text, button=None, wait_reply=15):
 
 def send(chat, text, button=None):
     """给机器人/群组发文本，可选按文字点回复里的按钮，返回最新回复文本。"""
-    return asyncio.run(_send(chat, text, button))
+    return asyncio.run(asyncio.wait_for(_send(chat, text, button), timeout=120))
 
 
 async def _dialogs(limit=100):
@@ -90,4 +91,4 @@ async def _dialogs(limit=100):
 
 def dialogs(limit=100):
     """列出最近对话，返回 [(id, 名称, username)]。"""
-    return asyncio.run(_dialogs(limit))
+    return asyncio.run(asyncio.wait_for(_dialogs(limit), timeout=120))
